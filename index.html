@@ -5,11 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Haloalkanes Molecular Mastery Lab — Unit 8 Complete 5-Hour Interactive Game</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100">
-  <div id="app-root"></div>
+<body class="min-h-screen swiss-body">
+  <!-- Scroll-triggered #7C3AED background leading thread SVG -->
+  <svg id="swiss-thread-svg" class="swiss-thread-svg" viewBox="0 0 1440 1200" preserveAspectRatio="none" aria-hidden="true">
+    <path id="swiss-thread-path" d="M 64 -20 C 64 180, 1376 220, 1376 420 C 1376 620, 92 660, 92 860 C 92 1040, 1348 1060, 1348 1220" fill="none" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="square" />
+  </svg>
+
+  <!-- mix-blend-mode: difference crosshair cursor (desktop fine pointer) -->
+  <div id="swiss-cursor" class="swiss-cursor" aria-hidden="true">
+    <span class="swiss-cursor-h"></span>
+    <span class="swiss-cursor-v"></span>
+    <span class="swiss-cursor-ring"></span>
+  </div>
+
+  <!-- Toggleable '101' monospace cursor trail container -->
+  <div id="swiss-trail-layer" class="swiss-trail-layer" aria-hidden="true"></div>
+
+  <!-- Minimal corner HUD for '101' trail & scroll telemetry -->
+  <aside id="swiss-corner-hud" class="swiss-corner-hud" aria-label="Interface telemetry">
+    <span class="swiss-hud-dot" aria-hidden="true"></span>
+    <span id="swiss-hud-scroll" class="swiss-hud-metric">00%</span>
+    <span class="swiss-hud-sep" aria-hidden="true">//</span>
+    <button type="button" id="swiss-trail-toggle" class="swiss-hud-btn" aria-pressed="true">101: ON</button>
+  </aside>
+
+  <div id="app-root" class="relative z-10"></div>
   <div id="app-toast" class="fixed bottom-4 right-4 z-50 opacity-0 pointer-events-none"></div>
   <script src="js/curriculum_data.js"></script>
   <script src="js/engine.js"></script>

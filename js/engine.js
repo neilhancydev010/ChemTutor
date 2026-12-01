@@ -101,8 +101,8 @@
     const el = document.getElementById('app-toast');
     if (!el) return;
     el.textContent = msg;
-    el.className = 'fixed bottom-4 right-4 z-50 px-4 py-3 rounded-xl shadow-2xl text-sm font-semibold transition-all duration-200 ' +
-      (kind === 'error' ? 'bg-rose-600 text-white' : kind === 'amber' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 text-white');
+    el.className = 'swiss-toast ' +
+      (kind === 'error' ? 'swiss-toast-err' : kind === 'amber' ? 'swiss-toast-amber' : 'swiss-toast-ok');
     el.style.opacity = '1';
     el.style.pointerEvents = 'auto';
     setTimeout(function() {
@@ -182,7 +182,7 @@
   }
 
   // =========================================================================
-  // RENDER REACTION CARD (Interactive 5-Step Reasoner)
+  // RENDER REACTION CARD (Interactive 5-Step Reasoner — Dark Amethyst Card)
   // =========================================================================
   function renderReactionReasonerCard(rx) {
     const activeStep = state.rxActiveStep[rx.id] || 0; // 0 = show all steps
@@ -197,48 +197,41 @@
     let stepsHtml = '';
     steps.forEach(function(st) {
       if (activeStep === 0 || activeStep === st.num) {
-        const borderColors = {
-          cyan: 'border-cyan-500/40 bg-cyan-950/25',
-          emerald: 'border-emerald-500/40 bg-emerald-950/25',
-          amber: 'border-amber-500/40 bg-amber-950/25',
-          violet: 'border-violet-500/40 bg-violet-950/25',
-          rose: 'border-rose-500/40 bg-rose-950/25'
-        };
         const titleColors = {
-          cyan: 'text-cyan-300',
-          emerald: 'text-emerald-300',
-          amber: 'text-amber-300',
-          violet: 'text-violet-300',
-          rose: 'text-rose-300'
+          cyan: 'text-[#C084FC]',
+          emerald: 'text-[#A855F7]',
+          amber: 'text-[#F5F0FA]',
+          violet: 'text-[#C084FC]',
+          rose: 'text-[#FFFFFF]'
         };
-        stepsHtml += '<div class="p-3 rounded-lg border ' + borderColors[st.color] + ' mb-2">' +
-          '<div class="text-xs font-bold uppercase tracking-wider ' + titleColors[st.color] + ' mb-1">' + escapeHtml(st.label) + '</div>' +
-          '<div class="text-sm text-slate-100">' + escapeHtml(st.text) + '</div>' +
+        stepsHtml += '<div class="swiss-rx-step step-' + st.color + '">' +
+          '<div class="swiss-mono text-[11px] font-bold uppercase tracking-widest ' + titleColors[st.color] + ' mb-1">' + escapeHtml(st.label) + '</div>' +
+          '<div class="text-sm text-[#F5F0FA] leading-relaxed">' + escapeHtml(st.text) + '</div>' +
         '</div>';
       }
     });
 
     let btnBar = '<div class="flex flex-wrap gap-1.5 my-3">' +
-      '<button type="button" onclick="window.appSetRxStep(\'' + rx.id + '\', 0)" class="step-btn px-2.5 py-1 rounded text-xs font-semibold border border-slate-600 bg-slate-800 text-slate-200 ' + (activeStep === 0 ? 'active' : '') + '">All 5 Steps</button>';
+      '<button type="button" onclick="window.appSetRxStep(\'' + rx.id + '\', 0)" class="step-btn ' + (activeStep === 0 ? 'active' : '') + '">All 5 Steps</button>';
     steps.forEach(function(st) {
-      btnBar += '<button type="button" onclick="window.appSetRxStep(\'' + rx.id + '\', ' + st.num + ')" class="step-btn px-2.5 py-1 rounded text-xs font-semibold border border-slate-600 bg-slate-800 text-slate-200 ' + (activeStep === st.num ? 'active' : '') + '">' + escapeHtml(st.label) + '</button>';
+      btnBar += '<button type="button" onclick="window.appSetRxStep(\'' + rx.id + '\', ' + st.num + ')" class="step-btn ' + (activeStep === st.num ? 'active' : '') + '">' + escapeHtml(st.label) + '</button>';
     });
     btnBar += '</div>';
 
-    return '<div class="bg-slate-900/90 border border-slate-700 rounded-xl p-4 mb-4 shadow-lg">' +
-      '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
-        '<div class="flex items-center gap-2">' +
-          '<span class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">' + escapeHtml(rx.id) + ' • Hour ' + rx.hour + '</span>' +
-          '<span class="text-xs text-slate-400">' + escapeHtml(rx.category) + '</span>' +
+    return '<div class="swiss-card-dark p-4 sm:p-5 mb-4">' +
+      '<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+          '<span class="badge-pill swiss-badge-violet">' + escapeHtml(rx.id) + ' • Hour ' + rx.hour + '</span>' +
+          '<span class="swiss-mono text-[11px] uppercase tracking-wider text-[#B9A8D6]">' + escapeHtml(rx.category) + '</span>' +
         '</div>' +
-        '<span class="text-xs font-medium text-cyan-300 bg-cyan-950/60 px-2.5 py-0.5 rounded border border-cyan-700/50">PDF: ' + escapeHtml(rx.pdfCite) + '</span>' +
+        '<span class="badge-pill swiss-badge-dark">PDF: ' + escapeHtml(rx.pdfCite) + '</span>' +
       '</div>' +
-      '<h4 class="text-base font-bold text-white mb-1">' + escapeHtml(rx.title) + '</h4>' +
+      '<h4 class="text-base sm:text-lg font-extrabold text-[#F5F0FA] mb-1.5">' + escapeHtml(rx.title) + '</h4>' +
       '<div class="chem-eq">' + escapeHtml(rx.equation) + '</div>' +
-      '<div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs text-slate-300 my-2 bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/60">' +
-        '<div><strong class="text-slate-400">Reactants:</strong> ' + escapeHtml(rx.reactants) + '</div>' +
-        '<div><strong class="text-slate-400">Conditions:</strong> ' + escapeHtml(rx.conditions) + '</div>' +
-        '<div><strong class="text-slate-400">Products:</strong> ' + escapeHtml(rx.products) + '</div>' +
+      '<div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs text-[#F5F0FA] my-3 bg-[#120B1E] p-3 rounded border border-[rgba(192,132,252,0.2)]">' +
+        '<div class="min-w-0"><strong class="swiss-mono uppercase tracking-wider text-[#C084FC]">Reactants:</strong> ' + escapeHtml(rx.reactants) + '</div>' +
+        '<div class="min-w-0"><strong class="swiss-mono uppercase tracking-wider text-[#C084FC]">Conditions:</strong> ' + escapeHtml(rx.conditions) + '</div>' +
+        '<div class="min-w-0"><strong class="swiss-mono uppercase tracking-wider text-[#C084FC]">Products:</strong> ' + escapeHtml(rx.products) + '</div>' +
       '</div>' +
       btnBar +
       stepsHtml +
@@ -253,21 +246,20 @@
     const phaseKey = 'H' + session.hour + '-' + state.currentPhase;
     const isPhaseDone = !!state.completedPhases[phaseKey];
 
-    // Hour selector bar
-    let hourBar = '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">';
+    // Hour selector bar (Light Architectural Grid)
+    let hourBar = '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">';
     DATA.sessions.forEach(function(s) {
       const active = s.hour === state.currentHour;
       let doneCount = 0;
       DATA.meta.phasesPerHour.forEach(function(p) {
         if (state.completedPhases['H' + s.hour + '-' + p.id]) doneCount++;
       });
-      hourBar += '<button type="button" onclick="window.appSelectHour(' + s.hour + ')" class="p-2.5 rounded-xl border text-left transition-all ' +
-        (active ? 'bg-emerald-950/70 border-emerald-400 shadow-md' : 'bg-slate-900/70 border-slate-700 hover:border-slate-500') + '">' +
-        '<div class="flex items-center justify-between text-xs font-bold ' + (active ? 'text-emerald-300' : 'text-slate-400') + '">' +
+      hourBar += '<button type="button" onclick="window.appSelectHour(' + s.hour + ')" class="swiss-hour-tile swiss-line-draw ' + (active ? 'active' : '') + '">' +
+        '<div class="swiss-mono flex items-center justify-between text-[11px] font-bold uppercase tracking-wider ' + (active ? 'text-[#C084FC]' : 'text-[#4A3B63]') + '">' +
           '<span>HOUR ' + s.hour + '</span>' +
           '<span>' + doneCount + '/6 Phases</span>' +
         '</div>' +
-        '<div class="text-xs font-semibold text-white truncate mt-0.5">' + escapeHtml(s.badgeName) + '</div>' +
+        '<div class="text-xs sm:text-sm font-bold truncate mt-1 ' + (active ? 'text-[#F5F0FA]' : 'text-[#120B1E]') + '">' + escapeHtml(s.badgeName) + '</div>' +
       '</button>';
     });
     hourBar += '</div>';
@@ -277,36 +269,36 @@
     DATA.meta.phasesPerHour.forEach(function(p) {
       const active = p.id === state.currentPhase;
       const done = !!state.completedPhases['H' + session.hour + '-' + p.id];
-      phaseBar += '<button type="button" onclick="window.appSelectPhase(\'' + p.id + '\')" class="p-2.5 rounded-xl border text-left transition-all ' +
-        (active ? 'bg-cyan-950/80 border-cyan-400 ring-1 ring-cyan-400/50' : done ? 'bg-emerald-950/30 border-emerald-700/60' : 'bg-slate-900/60 border-slate-800 hover:border-slate-600') + '">' +
-        '<div class="flex items-center justify-between text-xs font-bold">' +
-          '<span class="' + (active ? 'text-cyan-300' : done ? 'text-emerald-400' : 'text-slate-400') + '">' + escapeHtml(p.name) + '</span>' +
-          '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">' + p.minutes + 'm</span>' +
+      phaseBar += '<button type="button" onclick="window.appSelectPhase(\'' + p.id + '\')" class="swiss-phase-tile swiss-line-draw ' +
+        (active ? 'active' : done ? 'done' : '') + '">' +
+        '<div class="swiss-mono flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wider">' +
+          '<span class="truncate ' + (active ? 'text-white' : done ? 'text-[#7C3AED]' : 'text-[#120B1E]') + '">' + escapeHtml(p.name) + '</span>' +
+          '<span class="px-1.5 py-0.5 rounded-full text-[10px] shrink-0 ' + (active ? 'bg-[#120B1E] text-[#F5F0FA]' : 'bg-[#ECE3F8] text-[#120B1E] border border-[#D7CBEB]') + '">' + p.minutes + 'm</span>' +
         '</div>' +
-        '<div class="text-[11px] text-slate-400 mt-1 line-clamp-1">' + (done ? '✓ Completed' : escapeHtml(p.desc)) + '</div>' +
+        '<div class="text-[11px] mt-1.5 line-clamp-1 ' + (active ? 'text-[#F5F0FA]/90' : 'text-[#4A3B63]') + '">' + (done ? '✓ Completed' : escapeHtml(p.desc)) + '</div>' +
       '</button>';
     });
     phaseBar += '</div>';
 
-    // Session Header & Phase Timer Banner
-    const headerBanner = '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">' +
-      '<div>' +
-        '<div class="flex flex-wrap items-center gap-2 mb-1">' +
-          '<span class="badge-pill bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Badge: ' + escapeHtml(session.badgeName) + '</span>' +
-          '<span class="badge-pill bg-amber-500/20 text-amber-300 border border-amber-500/40">Boss: ' + escapeHtml(session.bossTitle) + '</span>' +
+    // Session Header & Phase Timer Banner (Electric Violet #7C3AED Focal Band)
+    const headerBanner = '<section class="swiss-band-violet p-4 sm:p-6 mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">' +
+      '<div class="min-w-0">' +
+        '<div class="flex flex-wrap items-center gap-2 mb-2">' +
+          '<span class="badge-pill swiss-badge-on-violet">Badge: ' + escapeHtml(session.badgeName) + '</span>' +
+          '<span class="badge-pill swiss-badge-on-violet">Boss: ' + escapeHtml(session.bossTitle) + '</span>' +
         '</div>' +
-        '<h2 class="text-lg sm:text-xl font-extrabold text-white">' + escapeHtml(session.title) + '</h2>' +
-        '<p class="text-xs sm:text-sm text-slate-400">' + escapeHtml(session.subtitle) + '</p>' +
+        '<h2 class="swiss-reveal text-xl sm:text-2xl md:text-3xl font-extrabold text-white mb-1">' + escapeHtml(session.title) + '</h2>' +
+        '<p class="text-xs sm:text-sm text-[#F5F0FA]/90">' + escapeHtml(session.subtitle) + '</p>' +
       '</div>' +
-      '<div class="flex items-center gap-2 bg-slate-950/90 border border-slate-700 px-3.5 py-2.5 rounded-xl shrink-0">' +
-        '<div>' +
-          '<div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Phase Timer</div>' +
-          '<div id="phase-timer-readout" class="text-xl font-mono font-bold text-cyan-300">' + formatTime(state.timerSeconds) + '</div>' +
+      '<div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 bg-[#120B1E] border border-[rgba(192,132,252,0.3)] px-4 py-3 rounded shrink-0">' +
+        '<div class="mr-1">' +
+          '<div class="swiss-mono text-[10px] uppercase tracking-widest text-[#C084FC] font-bold">Phase Timer</div>' +
+          '<div id="phase-timer-readout" class="swiss-mono text-2xl font-bold text-[#F5F0FA] leading-none mt-0.5">' + formatTime(state.timerSeconds) + '</div>' +
         '</div>' +
-        '<button type="button" id="phase-timer-toggle" onclick="window.appToggleTimer()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">' + (state.timerRunning ? 'Pause' : 'Start') + '</button>' +
-        '<button type="button" onclick="window.appResetTimer()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">Reset</button>' +
+        '<button type="button" id="phase-timer-toggle" onclick="window.appToggleTimer()" class="swiss-pill swiss-pill-violet swiss-magnetic">' + (state.timerRunning ? 'Pause' : 'Start') + '</button>' +
+        '<button type="button" onclick="window.appResetTimer()" class="swiss-pill swiss-pill-dark">Reset</button>' +
       '</div>' +
-    '</div>';
+    '</section>';
 
     // Phase Body Content
     let phaseBody = '';
@@ -330,16 +322,16 @@
     const prevPhase = curIdx > 0 ? phaseOrder[curIdx - 1] : null;
     const nextPhase = curIdx < phaseOrder.length - 1 ? phaseOrder[curIdx + 1] : null;
 
-    const footerNav = '<div class="mt-6 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">' +
+    const footerNav = '<div class="mt-6 pt-5 border-t border-[#D7CBEB] flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
       '<div>' +
-        (prevPhase ? '<button type="button" onclick="window.appSelectPhase(\'' + prevPhase + '\')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">← Previous Phase</button>' : '') +
+        (prevPhase ? '<button type="button" onclick="window.appSelectPhase(\'' + prevPhase + '\')" class="swiss-pill w-full sm:w-auto">← Previous Phase</button>' : '') +
       '</div>' +
-      '<div class="flex flex-wrap items-center gap-2">' +
-        '<button type="button" onclick="window.appMarkPhaseComplete()" class="px-4 py-2 rounded-xl ' + (isPhaseDone ? 'bg-emerald-800/60 text-emerald-200 border border-emerald-600' : 'bg-emerald-600 hover:bg-emerald-500 text-white') + ' text-xs font-bold">' +
+      '<div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2">' +
+        '<button type="button" onclick="window.appMarkPhaseComplete()" class="swiss-pill swiss-magnetic ' + (isPhaseDone ? 'swiss-pill-ok' : 'swiss-pill-primary') + '">' +
           (isPhaseDone ? '✓ Phase Marked Complete (+50 XP)' : 'Mark Phase Complete (+50 XP)') +
         '</button>' +
-        (nextPhase ? '<button type="button" onclick="window.appSelectPhase(\'' + nextPhase + '\')" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">Next Phase →</button>' :
-          (session.hour < 5 ? '<button type="button" onclick="window.appSelectHour(' + (session.hour + 1) + ')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Advance to Hour ' + (session.hour + 1) + ' →</button>' : '')) +
+        (nextPhase ? '<button type="button" onclick="window.appSelectPhase(\'' + nextPhase + '\')" class="swiss-pill swiss-pill-violet swiss-magnetic">Next Phase →</button>' :
+          (session.hour < 5 ? '<button type="button" onclick="window.appSelectHour(' + (session.hour + 1) + ')" class="swiss-pill swiss-pill-violet swiss-magnetic">Advance to Hour ' + (session.hour + 1) + ' →</button>' : '')) +
       '</div>' +
     '</div>';
 
@@ -350,14 +342,14 @@
     const o = session.orient;
     let mapHtml = '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 my-3">';
     o.conceptMapNodes.forEach(function(n) {
-      mapHtml += '<div class="bg-slate-950/80 border border-cyan-500/30 rounded-xl p-3">' +
-        '<div class="text-xs font-bold text-cyan-300 mb-1">[' + escapeHtml(n.id) + '] ' + escapeHtml(n.label) + '</div>' +
-        '<div class="text-xs text-slate-300">' + escapeHtml(n.detail) + '</div>' +
+      mapHtml += '<div class="swiss-card-tint swiss-line-draw p-3.5">' +
+        '<div class="swiss-mono text-xs font-bold uppercase tracking-wider text-[#7C3AED] mb-1.5">[' + escapeHtml(n.id) + '] ' + escapeHtml(n.label) + '</div>' +
+        '<div class="text-xs sm:text-sm text-[#120B1E] leading-relaxed">' + escapeHtml(n.detail) + '</div>' +
       '</div>';
     });
     mapHtml += '</div>';
 
-    let objHtml = '<ul class="space-y-1.5 text-sm text-slate-200 list-disc pl-5">';
+    let objHtml = '<ul class="space-y-2 text-sm text-[#F5F0FA] list-disc pl-5 leading-relaxed">';
     o.objectives.forEach(function(item) {
       objHtml += '<li>' + escapeHtml(item) + '</li>';
     });
@@ -365,37 +357,37 @@
 
     let prereqHtml = '';
     o.prerequisites.forEach(function(pr) {
-      prereqHtml += '<div class="bg-amber-950/20 border border-amber-500/40 rounded-xl p-3.5 mb-3">' +
-        '<div class="flex flex-wrap items-center justify-between gap-2 mb-1">' +
-          '<span class="text-sm font-bold text-amber-300">' + escapeHtml(pr.title) + '</span>' +
-          '<span class="badge-pill bg-amber-500/20 text-amber-200 border border-amber-400/40">' + escapeHtml(pr.type) + '</span>' +
+      prereqHtml += '<div class="swiss-card-light p-4 mb-3">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
+          '<span class="swiss-display text-base font-bold text-[#120B1E]">' + escapeHtml(pr.title) + '</span>' +
+          '<span class="badge-pill swiss-badge-warn">' + escapeHtml(pr.type) + '</span>' +
         '</div>' +
-        '<div class="text-xs text-slate-400 italic mb-1.5">PDF Statement: ' + escapeHtml(pr.pdfStatement) + '</div>' +
-        '<div class="text-xs text-amber-200/90 mb-1"><strong>Missing Assumption/Prerequisite:</strong> ' + escapeHtml(pr.missingContext) + '</div>' +
-        '<div class="text-sm text-slate-100">' + escapeHtml(pr.explanation) + '</div>' +
+        '<div class="text-xs text-[#4A3B63] italic mb-1.5">PDF Statement: ' + escapeHtml(pr.pdfStatement) + '</div>' +
+        '<div class="text-xs text-[#7C3AED] mb-1.5"><strong>Missing Assumption/Prerequisite:</strong> ' + escapeHtml(pr.missingContext) + '</div>' +
+        '<div class="text-sm text-[#120B1E] leading-relaxed">' + escapeHtml(pr.explanation) + '</div>' +
       '</div>';
     });
 
-    return '<div class="space-y-4">' +
-      '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">' +
-        '<h3 class="text-base font-bold text-cyan-300 mb-2">Phase 1: ORIENT (5 Minutes) — Concept Map & Where We Are in the PDF</h3>' +
-        '<p class="text-sm text-slate-200 mb-2"><strong>Exact Place in PDF:</strong> ' + escapeHtml(o.placeInPdf) + '</p>' +
-        '<p class="text-sm text-slate-200 mb-2"><strong>Why This Subtopic Matters:</strong> ' + escapeHtml(o.whyItMatters) + '</p>' +
-        '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 text-xs bg-slate-950/60 p-3 rounded-xl border border-slate-800">' +
-          '<div><strong class="text-emerald-300">Connection to Earlier Material:</strong> ' + escapeHtml(o.connections.earlier) + '</div>' +
-          '<div><strong class="text-cyan-300">Connection to Later Material:</strong> ' + escapeHtml(o.connections.later) + '</div>' +
+    return '<div class="space-y-5">' +
+      '<section class="swiss-band-light swiss-index-rail p-4 sm:p-6" data-index="01 // ORIENTATION">' +
+        '<h3 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#120B1E] mb-3">Phase 1: ORIENT (5 Minutes) — Concept Map & Where We Are in the PDF</h3>' +
+        '<p class="text-sm text-[#120B1E] mb-2"><strong>Exact Place in PDF:</strong> ' + escapeHtml(o.placeInPdf) + '</p>' +
+        '<p class="text-sm text-[#120B1E] mb-3"><strong>Why This Subtopic Matters:</strong> ' + escapeHtml(o.whyItMatters) + '</p>' +
+        '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 text-xs sm:text-sm swiss-card-tint p-3.5">' +
+          '<div><strong class="swiss-mono uppercase tracking-wider text-[#7C3AED]">Connection to Earlier Material:</strong> ' + escapeHtml(o.connections.earlier) + '</div>' +
+          '<div><strong class="swiss-mono uppercase tracking-wider text-[#120B1E]">Connection to Later Material:</strong> ' + escapeHtml(o.connections.later) + '</div>' +
         '</div>' +
-        '<h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-4 mb-1">Interactive Subtopic Concept Map</h4>' +
+        '<h4 class="swiss-mono text-xs font-bold uppercase tracking-widest text-[#4A3B63] mt-5 mb-2">Interactive Subtopic Concept Map</h4>' +
         mapHtml +
-      '</div>' +
-      '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">' +
-        '<h4 class="text-base font-bold text-emerald-300 mb-2">Hour ' + session.hour + ' Learning Objectives (Strictly PDF-Grounded)</h4>' +
+      '</section>' +
+      '<section class="swiss-band-dark swiss-index-rail p-4 sm:p-6" data-index="02 // OBJECTIVES">' +
+        '<h4 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#F5F0FA] mb-3">Hour ' + session.hour + ' Learning Objectives (Strictly PDF-Grounded)</h4>' +
         objHtml +
-      '</div>' +
-      '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">' +
-        '<h4 class="text-base font-bold text-amber-300 mb-2">Beginner Prerequisite Refresh & Labeled External Clarifications</h4>' +
+      '</section>' +
+      '<section class="swiss-band-tint swiss-index-rail p-4 sm:p-6" data-index="03 // PREREQUISITES">' +
+        '<h4 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#120B1E] mb-3">Beginner Prerequisite Refresh & Labeled External Clarifications</h4>' +
         prereqHtml +
-      '</div>' +
+      '</section>' +
     '</div>';
   }
 
@@ -405,34 +397,34 @@
     enc.visualStructures.forEach(function(vs) {
       let inner = '';
       if (vs.steps) {
-        inner = '<div class="space-y-2 mt-2">';
+        inner = '<div class="space-y-2 mt-3">';
         vs.steps.forEach(function(st) {
-          inner += '<div class="p-3 rounded-lg bg-slate-950/80 border border-slate-700/80 text-sm text-slate-100">' + escapeHtml(st) + '</div>';
+          inner += '<div class="p-3.5 swiss-card-tint text-sm text-[#120B1E] leading-relaxed">' + escapeHtml(st) + '</div>';
         });
         inner += '</div>';
       } else if (vs.headers && vs.rows) {
-        inner = '<div class="overflow-x-auto mt-2"><table class="w-full text-left border-collapse text-xs sm:text-sm">' +
-          '<thead><tr class="bg-slate-800 text-cyan-300 border-b border-slate-600">';
+        inner = '<div class="overflow-x-auto mt-3"><table class="swiss-table">' +
+          '<thead><tr>';
         vs.headers.forEach(function(h) {
-          inner += '<th class="p-2.5 font-bold">' + escapeHtml(h) + '</th>';
+          inner += '<th>' + escapeHtml(h) + '</th>';
         });
-        inner += '</tr></thead><tbody class="divide-y divide-slate-800">';
+        inner += '</tr></thead><tbody>';
         vs.rows.forEach(function(r) {
-          inner += '<tr class="hover:bg-slate-800/40">';
+          inner += '<tr>';
           r.forEach(function(cell, idx) {
-            inner += '<td class="p-2.5 ' + (idx === 0 ? 'font-semibold text-emerald-300' : 'text-slate-200') + '">' + escapeHtml(cell) + '</td>';
+            inner += '<td class="' + (idx === 0 ? 'font-bold text-[#7C3AED]' : '') + '">' + escapeHtml(cell) + '</td>';
           });
           inner += '</tr>';
         });
         inner += '</tbody></table></div>';
       }
-      structHtml += '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 mb-4">' +
-        '<div class="flex items-center gap-2 mb-1">' +
-          '<span class="badge-pill bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">' + escapeHtml(vs.type) + '</span>' +
-          '<h4 class="text-base font-bold text-white">' + escapeHtml(vs.title) + '</h4>' +
+      structHtml += '<section class="swiss-band-light p-4 sm:p-6 mb-4">' +
+        '<div class="flex flex-wrap items-center gap-2.5 mb-2">' +
+          '<span class="badge-pill swiss-badge-violet">' + escapeHtml(vs.type) + '</span>' +
+          '<h4 class="text-base sm:text-lg font-extrabold text-[#120B1E]">' + escapeHtml(vs.title) + '</h4>' +
         '</div>' +
         inner +
-      '</div>';
+      '</section>';
     });
 
     // Reactions for this session
@@ -445,27 +437,27 @@
     // Misconceptions
     let miscHtml = '';
     enc.misconceptions.forEach(function(m) {
-      miscHtml += '<div class="bg-rose-950/20 border border-rose-500/40 rounded-xl p-3.5 mb-3">' +
-        '<div class="text-sm font-bold text-rose-300 mb-1">❌ ' + escapeHtml(m.myth) + '</div>' +
-        '<div class="text-sm text-emerald-200 mb-1">✅ <strong>PDF Standard:</strong> ' + escapeHtml(m.truth) + '</div>' +
-        '<div class="text-xs text-slate-400">Citation: ' + escapeHtml(m.cite) + '</div>' +
+      miscHtml += '<div class="swiss-card-light p-4 mb-3 border-l-4 border-l-[#9F1239]">' +
+        '<div class="text-sm font-bold text-[#9F1239] mb-1.5">❌ ' + escapeHtml(m.myth) + '</div>' +
+        '<div class="text-sm text-[#0F5132] mb-1.5">✅ <strong>PDF Standard:</strong> ' + escapeHtml(m.truth) + '</div>' +
+        '<div class="swiss-mono text-[11px] uppercase tracking-wider text-[#4A3B63]">Citation: ' + escapeHtml(m.cite) + '</div>' +
       '</div>';
     });
 
-    return '<div class="space-y-4">' +
-      '<div class="bg-slate-900/90 border border-emerald-500/40 rounded-2xl p-4">' +
-        '<h3 class="text-base font-bold text-emerald-300 mb-1">Phase 2: ENCODE & ELABORATE (15 Minutes) — ' + escapeHtml(enc.subtopicTitle) + '</h3>' +
-        '<p class="text-xs text-slate-300">Step through each visual framework and click the 5 reasoning steps on every chemical reaction below to see who attacks whom, which bond breaks, and why.</p>' +
-      '</div>' +
+    return '<div class="space-y-5">' +
+      '<section class="swiss-band-tint swiss-index-rail p-4 sm:p-5" data-index="01 // ENCODE">' +
+        '<h3 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#120B1E] mb-1.5">Phase 2: ENCODE & ELABORATE (15 Minutes) — ' + escapeHtml(enc.subtopicTitle) + '</h3>' +
+        '<p class="text-xs sm:text-sm text-[#4A3B63]">Step through each visual framework and click the 5 reasoning steps on every chemical reaction below to see who attacks whom, which bond breaks, and why.</p>' +
+      '</section>' +
       structHtml +
-      '<div class="bg-slate-900/60 border border-slate-700 rounded-2xl p-4">' +
-        '<h4 class="text-base font-bold text-cyan-300 mb-3">Interactive First-Principles Reaction Reasoner (Hour ' + session.hour + ' Reactions)</h4>' +
+      '<section class="swiss-band-dark swiss-index-rail p-4 sm:p-6" data-index="02 // REACTION ENGINE">' +
+        '<h4 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#F5F0FA] mb-4">Interactive First-Principles Reaction Reasoner (Hour ' + session.hour + ' Reactions)</h4>' +
         rxHtml +
-      '</div>' +
-      '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">' +
-        '<h4 class="text-base font-bold text-rose-300 mb-2">Common Beginner Misconceptions & PDF Errata Radar</h4>' +
+      '</section>' +
+      '<section class="swiss-band-tint swiss-index-rail p-4 sm:p-6" data-index="03 // ERRATA RADAR">' +
+        '<h4 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#120B1E] mb-3">Common Beginner Misconceptions & PDF Errata Radar</h4>' +
         miscHtml +
-      '</div>' +
+      '</section>' +
     '</div>';
   }
 
@@ -475,28 +467,28 @@
     let promptsHtml = '';
     rec.prompts.forEach(function(pr) {
       const val = state.recallInputs[pr.id] || '';
-      promptsHtml += '<div class="bg-slate-950/80 border border-slate-700 rounded-xl p-4 mb-4">' +
-        '<div class="flex items-center justify-between gap-2 mb-2">' +
-          '<span class="badge-pill bg-violet-500/20 text-violet-300 border border-violet-500/40">' + escapeHtml(pr.type) + '</span>' +
-          '<span class="text-xs text-slate-400">Closed-Book Prompt</span>' +
+      promptsHtml += '<div class="swiss-card-dark p-4 sm:p-5 mb-4">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">' +
+          '<span class="badge-pill swiss-badge-violet">' + escapeHtml(pr.type) + '</span>' +
+          '<span class="swiss-mono text-[11px] uppercase tracking-widest text-[#C084FC]">Closed-Book Prompt</span>' +
         '</div>' +
-        '<p class="text-sm font-semibold text-white mb-2.5">' + escapeHtml(pr.question) + '</p>' +
-        '<textarea id="recall-input-' + pr.id + '" oninput="window.appSaveRecallInput(\'' + pr.id + '\', this.value)" rows="3" placeholder="Type your response from memory here (no peeking at notes!)..." class="w-full rounded-lg bg-slate-900 border border-slate-600 p-3 text-sm text-white focus:border-cyan-400 focus:outline-none">' + escapeHtml(val) + '</textarea>' +
+        '<p class="text-sm sm:text-base font-bold text-[#F5F0FA] mb-3 leading-snug">' + escapeHtml(pr.question) + '</p>' +
+        '<textarea id="recall-input-' + pr.id + '" oninput="window.appSaveRecallInput(\'' + pr.id + '\', this.value)" rows="3" placeholder="Type your response from memory here (no peeking at notes!)..." class="swiss-input-dark">' + escapeHtml(val) + '</textarea>' +
       '</div>';
     });
 
-    return '<div class="bg-slate-900 border border-violet-500/50 rounded-2xl p-4">' +
-      '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
-        '<h3 class="text-base font-bold text-violet-300">🔒 Phase 3: CLOSED-BOOK RECALL (10 Minutes) — PDF & Explanations Hidden</h3>' +
-        '<span class="badge-pill bg-rose-500/20 text-rose-300 border border-rose-500/40">Retrieval Practice Mode</span>' +
+    return '<section class="swiss-band-dark swiss-index-rail p-4 sm:p-6" data-index="03 // CLOSED-BOOK">' +
+      '<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">' +
+        '<h3 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#F5F0FA]">🔒 Phase 3: CLOSED-BOOK RECALL (10 Minutes) — PDF & Explanations Hidden</h3>' +
+        '<span class="badge-pill swiss-badge-err">Retrieval Practice Mode</span>' +
       '</div>' +
-      '<p class="text-xs text-slate-300 mb-4">' + escapeHtml(rec.instructions) + '</p>' +
+      '<p class="text-xs sm:text-sm text-[#B9A8D6] mb-5">' + escapeHtml(rec.instructions) + '</p>' +
       promptsHtml +
-      '<div class="flex flex-wrap items-center justify-between gap-3 mt-4">' +
-        '<span class="text-xs text-slate-400">' + (isSubmitted ? '✓ Recall submitted! You can now compare your answers in Phase 4: Check & Correct.' : 'Submit your attempt to unlock the verbatim PDF comparison in Phase 4.') + '</span>' +
-        '<button type="button" onclick="window.appSubmitRecall(' + session.hour + ')" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-lg">Submit Recall & Unlock Phase 4 Check & Correct (+40 XP) →</button>' +
+      '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-5 pt-4 border-t border-[rgba(192,132,252,0.2)]">' +
+        '<span class="swiss-mono text-xs text-[#C084FC]">' + (isSubmitted ? '✓ Recall submitted! You can now compare your answers in Phase 4: Check & Correct.' : 'Submit your attempt to unlock the verbatim PDF comparison in Phase 4.') + '</span>' +
+        '<button type="button" onclick="window.appSubmitRecall(' + session.hour + ')" class="swiss-pill swiss-pill-violet swiss-magnetic w-full sm:w-auto">Submit Recall & Unlock Phase 4 Check & Correct (+40 XP) →</button>' +
       '</div>' +
-    '</div>';
+    '</section>';
   }
 
   function renderCheckPhase(session) {
@@ -510,37 +502,37 @@
       const c2 = !!state.selfCheckTicks[pr.id + '-missing'];
       const c3 = !!state.selfCheckTicks[pr.id + '-hyper'];
 
-      itemsHtml += '<div class="bg-slate-950/90 border border-slate-700 rounded-xl p-4 mb-4">' +
-        '<p class="text-sm font-bold text-white mb-2">' + escapeHtml(pr.question) + '</p>' +
+      itemsHtml += '<div class="swiss-card-light p-4 sm:p-5 mb-4">' +
+        '<p class="swiss-display text-base font-extrabold text-[#120B1E] mb-3">' + escapeHtml(pr.question) + '</p>' +
         '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">' +
-          '<div class="p-3 rounded-lg bg-slate-900 border border-slate-700">' +
-            '<div class="text-xs font-bold text-slate-400 uppercase mb-1">Your Closed-Book Response</div>' +
-            '<div class="text-sm text-slate-200 whitespace-pre-wrap">' + escapeHtml(userAns) + '</div>' +
+          '<div class="p-3.5 swiss-card-tint">' +
+            '<div class="swiss-mono text-[11px] font-bold text-[#4A3B63] uppercase tracking-wider mb-1.5">Your Closed-Book Response</div>' +
+            '<div class="text-sm text-[#120B1E] whitespace-pre-wrap">' + escapeHtml(userAns) + '</div>' +
           '</div>' +
-          '<div class="p-3 rounded-lg bg-emerald-950/30 border border-emerald-500/40">' +
-            '<div class="text-xs font-bold text-emerald-300 uppercase mb-1">Verbatim PDF Standard & Logic</div>' +
-            '<div class="text-sm text-slate-100 whitespace-pre-wrap">' + escapeHtml(pr.modelAnswer) + '</div>' +
+          '<div class="p-3.5 swiss-band-dark">' +
+            '<div class="swiss-mono text-[11px] font-bold text-[#C084FC] uppercase tracking-wider mb-1.5">Verbatim PDF Standard & Logic</div>' +
+            '<div class="text-sm text-[#F5F0FA] whitespace-pre-wrap">' + escapeHtml(pr.modelAnswer) + '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="p-2.5 rounded-lg bg-amber-950/30 border border-amber-500/40 text-xs text-amber-200 mb-3">' +
-          '<strong>⚡ Memory Anchor:</strong> ' + escapeHtml(pr.memoryAnchor) +
+        '<div class="p-3 rounded border border-[#7C3AED] bg-[#ECE3F8] text-xs sm:text-sm text-[#120B1E] mb-3.5">' +
+          '<strong class="swiss-mono uppercase text-[#7C3AED]">⚡ Memory Anchor:</strong> ' + escapeHtml(pr.memoryAnchor) +
         '</div>' +
-        '<div class="flex flex-wrap gap-2 text-xs">' +
-          '<button type="button" onclick="window.appToggleCheckTick(\'' + pr.id + '-correct\', 25)" class="px-3 py-1.5 rounded-lg border ' + (c1 ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-slate-800 text-slate-300 border-slate-600') + '">✓ Got Core Idea Right (+25 XP)</button>' +
-          '<button type="button" onclick="window.appToggleCheckTick(\'' + pr.id + '-missing\', 15)" class="px-3 py-1.5 rounded-lg border ' + (c2 ? 'bg-cyan-600 text-white border-cyan-400' : 'bg-slate-800 text-slate-300 border-slate-600') + '">🔍 Caught a Missing Detail / Reagent (+15 XP)</button>' +
-          '<button type="button" onclick="window.appToggleCheckTick(\'' + pr.id + '-hyper\', 50)" class="px-3 py-1.5 rounded-lg border ' + (c3 ? 'bg-amber-500 text-slate-950 font-bold border-amber-300' : 'bg-slate-800 text-amber-300 border-amber-500/40') + '">💡 Fixed High-Confidence Error (Hypercorrection Badge +50 XP!)</button>' +
+        '<div class="flex flex-wrap gap-2">' +
+          '<button type="button" onclick="window.appToggleCheckTick(\'' + pr.id + '-correct\', 25)" class="swiss-pill ' + (c1 ? 'swiss-pill-ok' : '') + '">✓ Got Core Idea Right (+25 XP)</button>' +
+          '<button type="button" onclick="window.appToggleCheckTick(\'' + pr.id + '-missing\', 15)" class="swiss-pill ' + (c2 ? 'swiss-pill-primary' : '') + '">🔍 Caught a Missing Detail / Reagent (+15 XP)</button>' +
+          '<button type="button" onclick="window.appToggleCheckTick(\'' + pr.id + '-hyper\', 50)" class="swiss-pill ' + (c3 ? 'swiss-pill-violet' : '') + '">💡 Fixed High-Confidence Error (Hypercorrection Badge +50 XP!)</button>' +
         '</div>' +
       '</div>';
     });
 
-    return '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">' +
-      '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
-        '<h3 class="text-base font-bold text-amber-300">Phase 4: CHECK & CORRECT (5 Minutes) — Hypercorrection & Memory Anchors</h3>' +
-        (isSubmitted ? '<span class="badge-pill bg-emerald-500/20 text-emerald-300">Recall Unlocked</span>' : '<span class="badge-pill bg-amber-500/20 text-amber-300">Tip: Complete Phase 3 Recall First!</span>') +
+    return '<section class="swiss-band-tint swiss-index-rail p-4 sm:p-6" data-index="04 // AUDIT">' +
+      '<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">' +
+        '<h3 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#120B1E]">Phase 4: CHECK & CORRECT (5 Minutes) — Hypercorrection & Memory Anchors</h3>' +
+        (isSubmitted ? '<span class="badge-pill swiss-badge-ok-light">Recall Unlocked</span>' : '<span class="badge-pill swiss-badge-warn">Tip: Complete Phase 3 Recall First!</span>') +
       '</div>' +
-      '<p class="text-xs text-slate-300 mb-4">Compare your response against the PDF standard below. Click the diagnostic buttons to log what you got right and trigger the <strong>Hypercorrection Effect</strong> on any high-confidence errors!</p>' +
+      '<p class="text-xs sm:text-sm text-[#4A3B63] mb-4">Compare your response against the PDF standard below. Click the diagnostic buttons to log what you got right and trigger the <strong>Hypercorrection Effect</strong> on any high-confidence errors!</p>' +
       itemsHtml +
-    '</div>';
+    '</section>';
   }
 
   function renderInterleavePhase(session) {
@@ -550,25 +542,25 @@
     questions.forEach(function(q, idx) {
       const ansState = state.answeredQuestions[q.id];
       const diffColors = {
-        Easy: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-        Medium: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
-        Challenge: 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+        Easy: 'swiss-badge-ok-light',
+        Medium: 'swiss-badge-light',
+        Challenge: 'swiss-badge-warn'
       };
-      const badgeClass = diffColors[q.difficulty] || 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+      const badgeClass = diffColors[q.difficulty] || 'swiss-badge-violet';
 
       let controlHtml = '';
       if (q.options) {
         controlHtml = '<div class="space-y-2 my-3">';
         q.options.forEach(function(opt, oIdx) {
-          let btnStyle = 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200';
+          let btnStyle = '';
           if (ansState) {
             if (oIdx === q.correctIndex) {
-              btnStyle = 'bg-emerald-950/80 border-emerald-400 text-emerald-200 font-bold';
+              btnStyle = 'is-correct';
             } else if (ansState.choice === oIdx && !ansState.correct) {
-              btnStyle = 'bg-rose-950/80 border-rose-400 text-rose-200';
+              btnStyle = 'is-wrong';
             }
           }
-          controlHtml += '<button type="button" onclick="window.appAnswerMcq(\'' + q.id + '\', ' + session.hour + ', ' + oIdx + ')" class="w-full text-left p-3 rounded-xl border text-sm transition-all ' + btnStyle + '">' +
+          controlHtml += '<button type="button" onclick="window.appAnswerMcq(\'' + q.id + '\', ' + session.hour + ', ' + oIdx + ')" class="swiss-opt-btn ' + btnStyle + '">' +
             escapeHtml(opt) +
           '</button>';
         });
@@ -576,30 +568,30 @@
       } else if (q.acceptedAnswers) {
         const prevVal = ansState ? (ansState.text || '') : '';
         controlHtml = '<div class="flex flex-col sm:flex-row gap-2 my-3">' +
-          '<input type="text" id="blank-input-' + q.id + '" value="' + escapeHtml(prevVal) + '" placeholder="Type your answer..." class="flex-1 rounded-xl bg-slate-900 border border-slate-600 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none" />' +
-          '<button type="button" onclick="window.appAnswerBlank(\'' + q.id + '\', ' + session.hour + ')" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shrink-0">Check Answer</button>' +
+          '<input type="text" id="blank-input-' + q.id + '" value="' + escapeHtml(prevVal) + '" placeholder="Type your answer..." class="swiss-input flex-1" />' +
+          '<button type="button" onclick="window.appAnswerBlank(\'' + q.id + '\', ' + session.hour + ')" class="swiss-pill swiss-pill-violet swiss-magnetic shrink-0">Check Answer</button>' +
         '</div>';
       }
 
       let feedbackHtml = '';
       if (ansState) {
-        feedbackHtml = '<div class="p-3.5 rounded-xl border mt-2 text-xs sm:text-sm ' + (ansState.correct ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-100' : 'bg-rose-950/40 border-rose-500/50 text-rose-100') + '">' +
-          '<div class="font-bold mb-1">' + (ansState.correct ? '✓ Correct! (+30 XP)' : '✗ Not quite — let\'s fix the reasoning:') + '</div>' +
-          '<div class="mb-1"><strong>Underlying PDF Principle:</strong> ' + escapeHtml(q.explanation) + '</div>' +
-          '<div class="mb-1 text-amber-200"><strong>Why Distractors Trap Learners:</strong> ' + escapeHtml(q.distractorWhy) + '</div>' +
-          '<div class="text-xs text-cyan-300 font-semibold">📖 Exact PDF Location to Revisit: ' + escapeHtml(q.pdfRef) + ' (Topic: ' + escapeHtml(q.topic) + ')</div>' +
+        feedbackHtml = '<div class="p-4 rounded border mt-3 text-xs sm:text-sm ' + (ansState.correct ? 'bg-[#E6F7EE] border-[#0F5132] text-[#0F5132]' : 'bg-[#FCE7EE] border-[#9F1239] text-[#9F1239]') + '">' +
+          '<div class="swiss-mono font-bold uppercase tracking-wider mb-1.5">' + (ansState.correct ? '✓ Correct! (+30 XP)' : '✗ Not quite — let\'s fix the reasoning:') + '</div>' +
+          '<div class="mb-1.5 text-[#120B1E]"><strong>Underlying PDF Principle:</strong> ' + escapeHtml(q.explanation) + '</div>' +
+          '<div class="mb-1.5 text-[#4A3B63]"><strong>Why Distractors Trap Learners:</strong> ' + escapeHtml(q.distractorWhy) + '</div>' +
+          '<div class="swiss-mono text-xs text-[#7C3AED] font-bold">📖 Exact PDF Location to Revisit: ' + escapeHtml(q.pdfRef) + ' (Topic: ' + escapeHtml(q.topic) + ')</div>' +
         '</div>';
       }
 
-      qHtml += '<div class="bg-slate-950/90 border border-slate-700 rounded-2xl p-4 mb-4">' +
-        '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
-          '<div class="flex items-center gap-2">' +
-            '<span class="badge-pill border ' + badgeClass + '">' + escapeHtml(q.difficulty) + '</span>' +
-            '<span class="badge-pill bg-slate-800 text-slate-300 border border-slate-600">' + escapeHtml(q.format) + '</span>' +
+      qHtml += '<div class="swiss-card-light p-4 sm:p-5 mb-4">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="badge-pill ' + badgeClass + '">' + escapeHtml(q.difficulty) + '</span>' +
+            '<span class="badge-pill swiss-badge-light">' + escapeHtml(q.format) + '</span>' +
           '</div>' +
-          '<span class="text-xs text-slate-400">Item ' + (idx + 1) + ' of ' + questions.length + '</span>' +
+          '<span class="swiss-mono text-[11px] uppercase tracking-widest text-[#4A3B63]">Item ' + (idx + 1) + ' of ' + questions.length + '</span>' +
         '</div>' +
-        '<p class="text-sm sm:text-base font-semibold text-white">' + escapeHtml(q.question) + '</p>' +
+        '<p class="swiss-display text-base sm:text-lg font-bold text-[#120B1E]">' + escapeHtml(q.question) + '</p>' +
         controlHtml +
         feedbackHtml +
       '</div>';
@@ -608,72 +600,72 @@
     // Weak topics summary
     const weakKeys = Object.keys(state.weakTopics).filter(function(k) { return state.weakTopics[k] > 0; });
     const weakHtml = weakKeys.length > 0
-      ? '<div class="p-3 rounded-xl bg-rose-950/30 border border-rose-500/40 text-xs text-rose-200 mb-4"><strong>Topics Flagged for Extra Review:</strong> ' + escapeHtml(weakKeys.join(', ')) + '</div>'
-      : '<div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/40 text-xs text-emerald-200 mb-4"><strong>Weak Topic Radar:</strong> Zero missed topics so far — keep your streak alive!</div>';
+      ? '<div class="p-3.5 rounded border border-[#9F1239] bg-[#FCE7EE] text-xs sm:text-sm text-[#9F1239] mb-4"><strong>Topics Flagged for Extra Review:</strong> ' + escapeHtml(weakKeys.join(', ')) + '</div>'
+      : '<div class="p-3.5 rounded border border-[#0F5132] bg-[#E6F7EE] text-xs sm:text-sm text-[#0F5132] mb-4"><strong>Weak Topic Radar:</strong> Zero missed topics so far — keep your streak alive!</div>';
 
-    return '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">' +
-      '<h3 class="text-base font-bold text-cyan-300 mb-1">Phase 5: INTERLEAVED EXERCISE (20 Minutes) — Mixed-Format Practice & Boss Challenge</h3>' +
-      '<p class="text-xs text-slate-300 mb-3">Answer each question below for immediate diagnostic feedback grounded in the textbook.</p>' +
+    return '<section class="swiss-band-tint swiss-index-rail p-4 sm:p-6" data-index="05 // INTERLEAVE">' +
+      '<h3 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#120B1E] mb-1.5">Phase 5: INTERLEAVED EXERCISE (20 Minutes) — Mixed-Format Practice & Boss Challenge</h3>' +
+      '<p class="text-xs sm:text-sm text-[#4A3B63] mb-4">Answer each question below for immediate diagnostic feedback grounded in the textbook.</p>' +
       weakHtml +
       qHtml +
-    '</div>';
+    '</section>';
   }
 
   function renderExitPhase(session) {
     const ex = session.exit;
     const savedQ = state.exitQuestions['H' + session.hour] || '';
 
-    let promptsHtml = '<div class="space-y-1.5 my-2">';
+    let promptsHtml = '<div class="space-y-2 my-3">';
     ex.prompts.forEach(function(p) {
-      promptsHtml += '<button type="button" onclick="window.appUseExitPrompt(' + session.hour + ', \'' + escapeHtml(p).replace(/'/g, "\\'") + '\')" class="block w-full text-left p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-cyan-300">💡 Click to insert prompt: "' + escapeHtml(p) + '"</button>';
+      promptsHtml += '<button type="button" onclick="window.appUseExitPrompt(' + session.hour + ', \'' + escapeHtml(p).replace(/'/g, "\\'") + '\')" class="block w-full text-left p-3 swiss-card-tint hover:bg-[#120B1E] hover:text-[#F5F0FA] transition-colors text-xs sm:text-sm font-medium text-[#120B1E]">💡 Click to insert prompt: "' + escapeHtml(p) + '"</button>';
     });
     promptsHtml += '</div>';
 
-    let termsHtml = '<ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-200">';
+    let termsHtml = '<ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[#F5F0FA]">';
     ex.primer.keyTerms.forEach(function(t) {
       termsHtml += '<li>' + escapeHtml(t) + '</li>';
     });
     termsHtml += '</ul>';
 
-    let corrHtml = '<ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-emerald-200">';
+    let corrHtml = '<ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[#6EE7B7]">';
     ex.primer.correctedMisconceptions.forEach(function(c) {
       corrHtml += '<li>' + escapeHtml(c) + '</li>';
     });
     corrHtml += '</ul>';
 
-    return '<div class="space-y-4">' +
-      '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">' +
-        '<h3 class="text-base font-bold text-emerald-300 mb-1">Phase 6: EXIT TICKET (5 Minutes) — Synthesis Questions for Next Session</h3>' +
-        '<p class="text-xs text-slate-300 mb-2">Write 1–2 synthesis questions below that you will answer at the start of your next study session (or click one of the starter prompts):</p>' +
+    return '<div class="space-y-5">' +
+      '<section class="swiss-band-light swiss-index-rail p-4 sm:p-6" data-index="06 // EXIT TICKET">' +
+        '<h3 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#120B1E] mb-1.5">Phase 6: EXIT TICKET (5 Minutes) — Synthesis Questions for Next Session</h3>' +
+        '<p class="text-xs sm:text-sm text-[#4A3B63] mb-2">Write 1–2 synthesis questions below that you will answer at the start of your next study session (or click one of the starter prompts):</p>' +
         promptsHtml +
-        '<textarea id="exit-ticket-input" oninput="window.appSaveExitTicket(' + session.hour + ', this.value)" rows="3" placeholder="Write your 1–2 synthesis questions here..." class="w-full rounded-xl bg-slate-950 border border-slate-600 p-3 text-sm text-white mt-2 focus:border-emerald-400 focus:outline-none">' + escapeHtml(savedQ) + '</textarea>' +
-        '<div class="mt-2 flex justify-end">' +
-          '<button type="button" onclick="window.appLockExitTicket(' + session.hour + ')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Save Exit Ticket & Unlock Badge (+50 XP)</button>' +
+        '<textarea id="exit-ticket-input" oninput="window.appSaveExitTicket(' + session.hour + ', this.value)" rows="3" placeholder="Write your 1–2 synthesis questions here..." class="swiss-input mt-2">' + escapeHtml(savedQ) + '</textarea>' +
+        '<div class="mt-3 flex justify-end">' +
+          '<button type="button" onclick="window.appLockExitTicket(' + session.hour + ')" class="swiss-pill swiss-pill-violet swiss-magnetic w-full sm:w-auto">Save Exit Ticket & Unlock Badge (+50 XP)</button>' +
         '</div>' +
-      '</div>' +
-      '<div class="bg-slate-900 border border-cyan-500/50 rounded-2xl p-4">' +
-        '<div class="flex items-center justify-between gap-2 mb-2">' +
-          '<h4 class="text-base font-bold text-cyan-300">📋 Auto-Generated Next Session Primer (Hour ' + session.hour + ' Summary)</h4>' +
-          '<span class="badge-pill bg-cyan-500/20 text-cyan-200 border border-cyan-500/40">Study Sheet</span>' +
+      '</section>' +
+      '<section class="swiss-band-dark swiss-index-rail p-4 sm:p-6" data-index="07 // NEXT PRIMER">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
+          '<h4 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#F5F0FA]">📋 Auto-Generated Next Session Primer (Hour ' + session.hour + ' Summary)</h4>' +
+          '<span class="badge-pill swiss-badge-violet">Study Sheet</span>' +
         '</div>' +
-        '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white mb-3">' +
-          '<strong class="text-emerald-300">Today\'s Core Insight:</strong> ' + escapeHtml(ex.primer.coreInsight) +
+        '<div class="p-4 swiss-card-dark text-sm text-[#F5F0FA] mb-3.5">' +
+          '<strong class="swiss-mono uppercase tracking-wider text-[#C084FC]">Today\'s Core Insight:</strong> ' + escapeHtml(ex.primer.coreInsight) +
         '</div>' +
-        '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">' +
-          '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800">' +
-            '<div class="text-xs font-bold uppercase text-cyan-300 mb-1.5">Key Terms & Definitions</div>' +
+        '<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-3.5">' +
+          '<div class="p-4 swiss-card-dark">' +
+            '<div class="swiss-mono text-xs font-bold uppercase tracking-widest text-[#C084FC] mb-2">Key Terms & Definitions</div>' +
             termsHtml +
           '</div>' +
-          '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800">' +
-            '<div class="text-xs font-bold uppercase text-emerald-300 mb-1.5">Corrected Misconceptions & Errata</div>' +
+          '<div class="p-4 swiss-card-dark">' +
+            '<div class="swiss-mono text-xs font-bold uppercase tracking-widest text-[#6EE7B7] mb-2">Corrected Misconceptions & Errata</div>' +
             corrHtml +
           '</div>' +
         '</div>' +
-        '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-200 space-y-1.5">' +
-          '<div><strong class="text-amber-300">📖 PDF Pages/Sections to Review:</strong> ' + escapeHtml(ex.primer.pdfPagesToReview) + '</div>' +
-          '<div><strong class="text-violet-300">🚀 Preview of Next Subtopic:</strong> ' + escapeHtml(ex.primer.nextSessionPreview) + '</div>' +
+        '<div class="p-4 swiss-card-dark text-xs sm:text-sm text-[#F5F0FA] space-y-2">' +
+          '<div><strong class="swiss-mono uppercase tracking-wider text-[#FCD34D]">📖 PDF Pages/Sections to Review:</strong> ' + escapeHtml(ex.primer.pdfPagesToReview) + '</div>' +
+          '<div><strong class="swiss-mono uppercase tracking-wider text-[#C084FC]">🚀 Preview of Next Subtopic:</strong> ' + escapeHtml(ex.primer.nextSessionPreview) + '</div>' +
         '</div>' +
-      '</div>' +
+      '</section>' +
     '</div>';
   }
 
@@ -701,8 +693,8 @@
       { id: '5', label: 'Hour 5 (Chloroform & Iodoform)' }
     ].forEach(function(f) {
       const active = String(state.rxStepFilter) === f.id;
-      filterBtns += '<button type="button" onclick="window.appSetAtlasFilter(\'' + f.id + '\')" class="px-3 py-1.5 rounded-xl text-xs font-bold border ' +
-        (active ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500') + '">' +
+      filterBtns += '<button type="button" onclick="window.appSetAtlasFilter(\'' + f.id + '\')" class="swiss-pill ' +
+        (active ? 'swiss-pill-on-violet' : 'swiss-pill-ghost-violet') + '">' +
         escapeHtml(f.label) + '</button>';
     });
     filterBtns += '</div>';
@@ -712,16 +704,16 @@
       cardsHtml += renderReactionReasonerCard(rx);
     });
 
-    return '<div class="space-y-4">' +
-      '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">' +
-        '<h2 class="text-lg font-extrabold text-white mb-1">Complete 36-Reaction First-Principles Reasoning Atlas</h2>' +
-        '<p class="text-xs text-slate-300 mb-3">Every single chemical reaction in Unit 8 (pp. 277–299) broken down for a complete beginner: 1. Polarity (δ+/δ-), 2. Who Attacks Whom, 3. Bonds Broken & Formed, 4. Why the Condition Matters, and 5. 1-Line Memory Rule.</p>' +
-        '<div class="flex flex-col sm:flex-row gap-2 mb-3">' +
-          '<input type="text" value="' + escapeHtml(state.rxSearch) + '" oninput="window.appSetAtlasSearch(this.value)" placeholder="Search by reagent, product, or name (e.g. SOCl2, AgCN, Grignard, phosgene, Saytzeff)..." class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none" />' +
+    return '<div class="space-y-5">' +
+      '<section class="swiss-band-violet swiss-index-rail p-4 sm:p-6" data-index="02 // REACTION ATLAS">' +
+        '<h2 class="swiss-reveal text-xl sm:text-2xl md:text-3xl font-extrabold text-white mb-1.5">Complete 36-Reaction First-Principles Reasoning Atlas</h2>' +
+        '<p class="text-xs sm:text-sm text-[#F5F0FA]/90 mb-4">Every single chemical reaction in Unit 8 (pp. 277–299) broken down for a complete beginner: 1. Polarity (δ+/δ-), 2. Who Attacks Whom, 3. Bonds Broken & Formed, 4. Why the Condition Matters, and 5. 1-Line Memory Rule.</p>' +
+        '<div class="flex flex-col sm:flex-row gap-2 mb-3.5">' +
+          '<input id="atlas-search-input" type="text" value="' + escapeHtml(state.rxSearch) + '" oninput="window.appSetAtlasSearch(this.value)" placeholder="Search by reagent, product, or name (e.g. SOCl2, AgCN, Grignard, phosgene, Saytzeff)..." class="swiss-input-dark flex-1" />' +
         '</div>' +
         filterBtns +
-      '</div>' +
-      '<div>' + (cardsHtml || '<div class="p-6 text-center text-slate-400 bg-slate-900 rounded-2xl border border-slate-800">No reactions match your search filter.</div>') + '</div>' +
+      '</section>' +
+      '<section class="swiss-band-dark p-3.5 sm:p-6">' + (cardsHtml || '<div class="p-8 text-center swiss-mono text-xs uppercase tracking-widest text-[#B9A8D6] swiss-card-dark">No reactions match your search filter.</div>') + '</section>' +
     '</div>';
   }
 
@@ -737,7 +729,7 @@
 
   function renderExamTab() {
     const sub = state.examSubTab;
-    let subNav = '<div class="flex flex-wrap gap-2 mb-4">';
+    let subNav = '<div class="flex flex-wrap gap-2 mb-5">';
     [
       { id: 'ex81', label: 'Exercise 8.1 (All 19 MCQs, pp. 300–302)' },
       { id: 'ex82', label: 'Exercise 8.2 (All 16 Short Questions, pp. 302–305)' },
@@ -745,8 +737,8 @@
       { id: 'bingo', label: 'Play 5×5 Haloalkane Bingo (25 Clues, pp. 306–307)' }
     ].forEach(function(t) {
       const active = sub === t.id;
-      subNav += '<button type="button" onclick="window.appSetExamSubTab(\'' + t.id + '\')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ' +
-        (active ? 'bg-cyan-600 text-white border-cyan-400 shadow-md' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500') + '">' +
+      subNav += '<button type="button" onclick="window.appSetExamSubTab(\'' + t.id + '\')" class="swiss-pill ' +
+        (active ? 'swiss-pill-violet' : '') + '">' +
         escapeHtml(t.label) + '</button>';
     });
     subNav += '</div>';
@@ -757,61 +749,61 @@
       DATA.exercises.ex8_1_mcqs.forEach(function(m) {
         if (state.ex81Answers[m.num] === m.ans) score++;
       });
-      body += '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 mb-4 flex items-center justify-between">' +
-        '<div><h3 class="text-base font-bold text-white">Exercise 8.1: All 19 Textbook Multiple-Choice Questions</h3><p class="text-xs text-slate-400">Textbook pp. 300–302 (PDF pp. 304–306)</p></div>' +
-        '<div class="px-3.5 py-1.5 rounded-xl bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-sm font-bold">Score: ' + score + ' / 19</div>' +
-      '</div>';
+      body += '<section class="swiss-band-dark p-4 sm:p-6 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+        '<div><h3 class="swiss-reveal text-lg sm:text-2xl font-extrabold text-[#F5F0FA]">Exercise 8.1: All 19 Textbook Multiple-Choice Questions</h3><p class="swiss-mono text-xs text-[#C084FC] mt-1">Textbook pp. 300–302 (PDF pp. 304–306)</p></div>' +
+        '<div class="badge-pill swiss-badge-violet text-sm px-4 py-2 self-start sm:self-auto">Score: ' + score + ' / 19</div>' +
+      '</section>';
       DATA.exercises.ex8_1_mcqs.forEach(function(m) {
         const chosen = state.ex81Answers[m.num];
-        let opts = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 my-2.5">';
+        let opts = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-3">';
         m.options.forEach(function(o, oIdx) {
-          let cls = 'bg-slate-950 hover:bg-slate-800 border-slate-700 text-slate-200';
+          let cls = '';
           if (chosen !== undefined) {
-            if (oIdx === m.ans) cls = 'bg-emerald-950/90 border-emerald-400 text-emerald-200 font-bold';
-            else if (oIdx === chosen) cls = 'bg-rose-950/90 border-rose-400 text-rose-200';
+            if (oIdx === m.ans) cls = 'is-correct';
+            else if (oIdx === chosen) cls = 'is-wrong';
           }
-          opts += '<button type="button" onclick="window.appAnswerEx81(' + m.num + ', ' + oIdx + ')" class="p-2.5 rounded-xl border text-left text-xs sm:text-sm ' + cls + '">' + escapeHtml(o) + '</button>';
+          opts += '<button type="button" onclick="window.appAnswerEx81(' + m.num + ', ' + oIdx + ')" class="swiss-opt-btn text-xs sm:text-sm ' + cls + '">' + escapeHtml(o) + '</button>';
         });
         opts += '</div>';
         const fb = chosen !== undefined
-          ? '<div class="p-3 rounded-lg bg-slate-950 border border-slate-700 text-xs text-cyan-200 mt-2"><strong>Explanation:</strong> ' + escapeHtml(m.why) + '</div>'
+          ? '<div class="p-3.5 rounded bg-[#120B1E] border border-[rgba(192,132,252,0.3)] text-xs sm:text-sm text-[#F5F0FA] mt-2.5"><strong class="swiss-mono uppercase text-[#C084FC]">Explanation:</strong> ' + escapeHtml(m.why) + '</div>'
           : '';
-        body += '<div class="bg-slate-900/90 border border-slate-700 rounded-xl p-4 mb-3">' +
-          '<p class="text-sm font-bold text-white">' + escapeHtml(m.q) + '</p>' +
+        body += '<div class="swiss-band-light p-4 sm:p-5 mb-3.5">' +
+          '<p class="swiss-display text-sm sm:text-base font-bold text-[#120B1E]">' + escapeHtml(m.q) + '</p>' +
           opts + fb +
         '</div>';
       });
     } else if (sub === 'ex82') {
-      body += '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 mb-4">' +
-        '<h3 class="text-base font-bold text-white">Exercise 8.2: All 16 Textbook Short-Answer Questions</h3>' +
-        '<p class="text-xs text-slate-400">Try answering mentally or on paper first, then click "Reveal Complete PDF Model Answer" to verify.</p>' +
-      '</div>';
+      body += '<section class="swiss-band-dark p-4 sm:p-6 mb-5">' +
+        '<h3 class="swiss-reveal text-lg sm:text-2xl font-extrabold text-[#F5F0FA]">Exercise 8.2: All 16 Textbook Short-Answer Questions</h3>' +
+        '<p class="text-xs sm:text-sm text-[#B9A8D6] mt-1">Try answering mentally or on paper first, then click "Reveal Complete PDF Model Answer" to verify.</p>' +
+      '</section>';
       DATA.exercises.ex8_2_short.forEach(function(item) {
         const rev = !!state.ex82Revealed[item.num];
-        body += '<div class="bg-slate-900/90 border border-slate-700 rounded-xl p-4 mb-3">' +
-          '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
-            '<span class="badge-pill bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">' + escapeHtml(item.num) + '</span>' +
-            '<button type="button" onclick="window.appToggleEx82(\'' + item.num + '\')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-bold border border-emerald-500/30">' + (rev ? 'Hide Answer' : 'Reveal Complete PDF Model Answer') + '</button>' +
+        body += '<div class="swiss-band-light p-4 sm:p-5 mb-3.5">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">' +
+            '<span class="badge-pill swiss-badge-violet">' + escapeHtml(item.num) + '</span>' +
+            '<button type="button" onclick="window.appToggleEx82(\'' + item.num + '\')" class="swiss-pill ' + (rev ? 'swiss-pill-primary' : '') + '">' + (rev ? 'Hide Answer' : 'Reveal Complete PDF Model Answer') + '</button>' +
           '</div>' +
-          '<p class="text-sm font-bold text-white mb-2">' + escapeHtml(item.q) + '</p>' +
-          (rev ? '<div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/40 text-xs sm:text-sm text-slate-100 whitespace-pre-wrap">' + escapeHtml(item.ans) + '</div>' : '') +
+          '<p class="swiss-display text-sm sm:text-base font-bold text-[#120B1E] mb-2">' + escapeHtml(item.q) + '</p>' +
+          (rev ? '<div class="p-4 swiss-band-dark text-xs sm:text-sm text-[#F5F0FA] whitespace-pre-wrap mt-2.5">' + escapeHtml(item.ans) + '</div>' : '') +
         '</div>';
       });
     } else if (sub === 'ex83') {
-      body += '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 mb-4">' +
-        '<h3 class="text-base font-bold text-white">Exercise 8.3: All 4 Comprehensive Multi-Step Problems & 5 Conversions (pp. 305–306)</h3>' +
-        '<p class="text-xs text-slate-400">Step-by-step first-principles solutions for every multi-step roadmap and conversion at the end of Unit 8.</p>' +
-      '</div>';
+      body += '<section class="swiss-band-dark p-4 sm:p-6 mb-5">' +
+        '<h3 class="swiss-reveal text-lg sm:text-2xl font-extrabold text-[#F5F0FA]">Exercise 8.3: All 4 Comprehensive Multi-Step Problems & 5 Conversions (pp. 305–306)</h3>' +
+        '<p class="text-xs sm:text-sm text-[#B9A8D6] mt-1">Step-by-step first-principles solutions for every multi-step roadmap and conversion at the end of Unit 8.</p>' +
+      '</section>';
       DATA.exercises.ex8_3_long.forEach(function(item, i) {
         const key = 'L' + i;
         const rev = state.ex83Revealed[key] !== false; // shown by default or toggleable
-        body += '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 mb-4">' +
-          '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
-            '<span class="badge-pill bg-amber-500/20 text-amber-300 border border-amber-500/40">' + escapeHtml(item.num) + '</span>' +
-            '<button type="button" onclick="window.appToggleEx83(\'' + key + '\')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">' + (rev ? 'Collapse Solution' : 'Expand Step-by-Step Solution') + '</button>' +
+        body += '<div class="swiss-band-light p-4 sm:p-5 mb-4">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">' +
+            '<span class="badge-pill swiss-badge-violet">' + escapeHtml(item.num) + '</span>' +
+            '<button type="button" onclick="window.appToggleEx83(\'' + key + '\')" class="swiss-pill ' + (rev ? 'swiss-pill-primary' : '') + '">' + (rev ? 'Collapse Solution' : 'Expand Step-by-Step Solution') + '</button>' +
           '</div>' +
-          '<p class="text-sm font-bold text-white mb-3">' + escapeHtml(item.q) + '</p>' +
-          (rev ? '<div class="p-3.5 rounded-xl bg-slate-950 border border-cyan-500/40 text-xs sm:text-sm text-slate-100 whitespace-pre-wrap font-mono leading-relaxed">' + escapeHtml(item.ans) + '</div>' : '') +
+          '<p class="swiss-display text-sm sm:text-base font-bold text-[#120B1E] mb-3">' + escapeHtml(item.q) + '</p>' +
+          (rev ? '<div class="p-4 swiss-band-dark text-xs sm:text-sm text-[#F5F0FA] whitespace-pre-wrap swiss-mono leading-relaxed overflow-x-auto">' + escapeHtml(item.ans) + '</div>' : '') +
         '</div>';
       });
     } else if (sub === 'bingo') {
@@ -819,37 +811,37 @@
       const curClue = clues[state.bingoCurrentClueIdx] || clues[0];
       const markedCount = Object.keys(state.bingoMarked).length;
 
-      let gridHtml = '<div class="grid grid-cols-5 gap-2 my-4">';
+      let gridHtml = '<div class="grid grid-cols-5 gap-1.5 sm:gap-2 my-4">';
       state.bingoBoard.forEach(function(cell, idx) {
         const isMarked = !!state.bingoMarked[idx];
-        gridHtml += '<button type="button" onclick="window.appClickBingoCell(' + idx + ')" class="bingo-cell border ' +
-          (isMarked ? 'marked' : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200') + '">' +
+        gridHtml += '<button type="button" onclick="window.appClickBingoCell(' + idx + ')" class="bingo-cell ' +
+          (isMarked ? 'marked' : '') + '">' +
           escapeHtml(cell.term) +
         '</button>';
       });
       gridHtml += '</div>';
 
-      body += '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">' +
-        '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
-          '<div><h3 class="text-base font-bold text-emerald-300">5×5 Haloalkane Bingo Arena (Textbook pp. 306–307)</h3><p class="text-xs text-slate-400">Read the active textbook clue below and tap the matching term on the 5×5 board!</p></div>' +
-          '<div class="flex items-center gap-2">' +
-            '<span class="badge-pill bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Matched: ' + markedCount + ' / 25</span>' +
-            '<button type="button" onclick="window.appShuffleBingo()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">Reset / Shuffle Board</button>' +
+      body += '<section class="swiss-band-tint p-3.5 sm:p-6">' +
+        '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
+          '<div><h3 class="swiss-reveal text-lg sm:text-2xl font-extrabold text-[#120B1E]">5×5 Haloalkane Bingo Arena (Textbook pp. 306–307)</h3><p class="text-xs sm:text-sm text-[#4A3B63] mt-0.5">Read the active textbook clue below and tap the matching term on the 5×5 board!</p></div>' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="badge-pill swiss-badge-violet">Matched: ' + markedCount + ' / 25</span>' +
+            '<button type="button" onclick="window.appShuffleBingo()" class="swiss-pill swiss-pill-primary">Reset / Shuffle Board</button>' +
           '</div>' +
         '</div>' +
-        '<div class="p-4 rounded-xl bg-cyan-950/50 border border-cyan-500/50 mb-3">' +
-          '<div class="flex items-center justify-between text-xs text-cyan-300 font-bold mb-1">' +
+        '<div class="swiss-band-violet p-4 sm:p-5 mb-4">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 swiss-mono text-xs text-[#F5F0FA] font-bold mb-2">' +
             '<span>ACTIVE CLUE (' + (state.bingoCurrentClueIdx + 1) + ' of 25)</span>' +
             '<div class="flex gap-1.5">' +
-              '<button type="button" onclick="window.appStepBingoClue(-1)" class="px-2 py-0.5 rounded bg-slate-800 text-slate-200">← Prev Clue</button>' +
-              '<button type="button" onclick="window.appStepBingoClue(1)" class="px-2 py-0.5 rounded bg-slate-800 text-slate-200">Next Clue →</button>' +
+              '<button type="button" onclick="window.appStepBingoClue(-1)" class="swiss-pill swiss-pill-ghost-violet py-1 px-3 text-[11px]">← Prev Clue</button>' +
+              '<button type="button" onclick="window.appStepBingoClue(1)" class="swiss-pill swiss-pill-ghost-violet py-1 px-3 text-[11px]">Next Clue →</button>' +
             '</div>' +
           '</div>' +
-          '<p class="text-sm sm:text-base font-bold text-white">' + escapeHtml(curClue.clue) + '</p>' +
-          (state.bingoFeedback ? '<div class="mt-2 text-xs font-bold text-amber-300">' + escapeHtml(state.bingoFeedback) + '</div>' : '') +
+          '<p class="swiss-display text-base sm:text-lg font-extrabold text-white">' + escapeHtml(curClue.clue) + '</p>' +
+          (state.bingoFeedback ? '<div class="mt-2.5 swiss-mono text-xs font-bold px-3 py-1.5 rounded bg-[#120B1E] text-[#F5F0FA] inline-block">' + escapeHtml(state.bingoFeedback) + '</div>' : '') +
         '</div>' +
         gridHtml +
-      '</div>';
+      '</section>';
     }
 
     return subNav + body;
@@ -861,47 +853,47 @@
   function renderBlueprintTab() {
     let fundHtml = '';
     DATA.fundamentalsFirst.forEach(function(f) {
-      fundHtml += '<div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 mb-3">' +
-        '<div class="flex flex-wrap items-center justify-between gap-2 mb-1">' +
-          '<span class="text-sm font-bold text-emerald-300">' + escapeHtml(f.term) + ' <code class="text-cyan-300">(' + escapeHtml(f.symbol) + ')</code></span>' +
-          '<span class="badge-pill bg-amber-500/20 text-amber-200 border border-amber-500/40">' + escapeHtml(f.sourceType) + ' • ' + escapeHtml(f.pdfCite) + '</span>' +
+      fundHtml += '<div class="swiss-card-light swiss-line-draw p-4 sm:p-5 mb-3.5">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
+          '<span class="swiss-display text-base font-extrabold text-[#120B1E]">' + escapeHtml(f.term) + ' <code class="text-[#7C3AED] text-sm">(' + escapeHtml(f.symbol) + ')</code></span>' +
+          '<span class="badge-pill swiss-badge-light">' + escapeHtml(f.sourceType) + ' • ' + escapeHtml(f.pdfCite) + '</span>' +
         '</div>' +
-        '<div class="text-xs text-slate-400 italic mb-1">PDF Quote: ' + escapeHtml(f.pdfQuote) + '</div>' +
-        '<div class="text-xs text-amber-200/90 mb-1"><strong>Unstated Assumption / Context:</strong> ' + escapeHtml(f.missingAssumption) + '</div>' +
-        '<div class="text-sm text-slate-100 mb-1">' + escapeHtml(f.plainExplanation) + '</div>' +
-        '<div class="text-xs text-cyan-300"><strong>Why It Matters:</strong> ' + escapeHtml(f.whyItMatters) + '</div>' +
+        '<div class="text-xs text-[#4A3B63] italic mb-1.5">PDF Quote: ' + escapeHtml(f.pdfQuote) + '</div>' +
+        '<div class="text-xs text-[#7C3AED] mb-1.5"><strong>Unstated Assumption / Context:</strong> ' + escapeHtml(f.missingAssumption) + '</div>' +
+        '<div class="text-sm text-[#120B1E] mb-1.5 leading-relaxed">' + escapeHtml(f.plainExplanation) + '</div>' +
+        '<div class="text-xs sm:text-sm text-[#4A3B63]"><strong class="text-[#120B1E]">Why It Matters:</strong> ' + escapeHtml(f.whyItMatters) + '</div>' +
       '</div>';
     });
 
     let errHtml = '';
     DATA.textbookErrata.forEach(function(e) {
-      errHtml += '<div class="bg-rose-950/20 border border-rose-500/40 rounded-xl p-3.5 mb-3">' +
-        '<div class="flex flex-wrap items-center justify-between gap-2 mb-1">' +
-          '<span class="badge-pill bg-rose-500/20 text-rose-300 border border-rose-500/40">' + escapeHtml(e.id) + '</span>' +
-          '<span class="text-xs font-bold text-slate-300">' + escapeHtml(e.page) + '</span>' +
+      errHtml += '<div class="swiss-card-dark p-4 sm:p-5 mb-3.5">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
+          '<span class="badge-pill swiss-badge-err">' + escapeHtml(e.id) + '</span>' +
+          '<span class="swiss-mono text-xs font-bold uppercase tracking-wider text-[#C084FC]">' + escapeHtml(e.page) + '</span>' +
         '</div>' +
-        '<div class="text-xs text-rose-200 mb-1"><strong>Printed in PDF:</strong> ' + escapeHtml(e.printed) + '</div>' +
-        '<div class="text-xs text-amber-200 mb-1"><strong>Technical Issue:</strong> ' + escapeHtml(e.issue) + '</div>' +
-        '<div class="text-xs text-emerald-200"><strong>Exam Resolution:</strong> ' + escapeHtml(e.resolution) + '</div>' +
+        '<div class="text-xs sm:text-sm text-[#FDA4AF] mb-1.5"><strong>Printed in PDF:</strong> ' + escapeHtml(e.printed) + '</div>' +
+        '<div class="text-xs sm:text-sm text-[#FCD34D] mb-1.5"><strong>Technical Issue:</strong> ' + escapeHtml(e.issue) + '</div>' +
+        '<div class="text-xs sm:text-sm text-[#6EE7B7]"><strong>Exam Resolution:</strong> ' + escapeHtml(e.resolution) + '</div>' +
       '</div>';
     });
 
-    return '<div class="space-y-4">' +
-      '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">' +
-        '<h2 class="text-lg font-extrabold text-white mb-1">8-Part Blueprint, Fundamentals Briefing & Source-Integrity Audit</h2>' +
-        '<p class="text-xs text-slate-300 mb-3">Primary Source: ' + escapeHtml(DATA.meta.sourcePdf) + '</p>' +
+    return '<div class="space-y-5">' +
+      '<section class="swiss-band-violet swiss-index-rail p-4 sm:p-6" data-index="04 // AUDIT">' +
+        '<h2 class="swiss-reveal text-xl sm:text-2xl md:text-3xl font-extrabold text-white mb-1.5">8-Part Blueprint, Fundamentals Briefing & Source-Integrity Audit</h2>' +
+        '<p class="text-xs sm:text-sm text-[#F5F0FA]/90 mb-4">Primary Source: ' + escapeHtml(DATA.meta.sourcePdf) + '</p>' +
         '<div class="flex flex-wrap gap-2">' +
-          '<button type="button" onclick="window.appResetAllProgress()" class="px-3.5 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 border border-rose-600/50 text-xs font-bold">Reset Saved Progress</button>' +
+          '<button type="button" onclick="window.appResetAllProgress()" class="swiss-pill swiss-pill-on-violet swiss-magnetic">Reset Saved Progress</button>' +
         '</div>' +
-      '</div>' +
-      '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">' +
-        '<h3 class="text-base font-bold text-emerald-300 mb-2">Fundamentals First Briefing (Zero-Jargon Beginner Definitions & Labeled Clarifications)</h3>' +
+      '</section>' +
+      '<section class="swiss-band-tint swiss-index-rail p-4 sm:p-6" data-index="01 // FUNDAMENTALS">' +
+        '<h3 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#120B1E] mb-3.5">Fundamentals First Briefing (Zero-Jargon Beginner Definitions & Labeled Clarifications)</h3>' +
         fundHtml +
-      '</div>' +
-      '<div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">' +
-        '<h3 class="text-base font-bold text-rose-300 mb-2">Source-Integrity Audit: All 8 Flagged Textbook Typos in Unit 8 (pp. 277–307)</h3>' +
+      '</section>' +
+      '<section class="swiss-band-dark swiss-index-rail p-4 sm:p-6" data-index="02 // ERRATA LOG">' +
+        '<h3 class="swiss-reveal text-lg sm:text-xl font-extrabold text-[#F5F0FA] mb-3.5">Source-Integrity Audit: All 8 Flagged Textbook Typos in Unit 8 (pp. 277–307)</h3>' +
         errHtml +
-      '</div>' +
+      '</section>' +
     '</div>';
   }
 
@@ -912,6 +904,12 @@
     const root = document.getElementById('app-root');
     if (!root) return;
 
+    // Preserve atlas search input focus across reactive renders
+    const activeEl = document.activeElement;
+    const preserveAtlasFocus = activeEl && activeEl.id === 'atlas-search-input';
+    const selStart = preserveAtlasFocus ? activeEl.selectionStart : null;
+    const selEnd = preserveAtlasFocus ? activeEl.selectionEnd : null;
+
     const mastery = computeMasteryPercent();
     const navTabs = [
       { id: 'campaign', label: '1. 5-Hour Study Campaign' },
@@ -920,14 +918,14 @@
       { id: 'blueprint', label: '4. Fundamentals & Errata Audit' }
     ];
 
-    let navHtml = '<div class="flex flex-wrap gap-1.5 mt-3">';
+    let navHtml = '<nav class="swiss-nav-scroll mt-3" aria-label="Main navigation">';
     navTabs.forEach(function(t) {
       const active = state.activeMainTab === t.id;
-      navHtml += '<button type="button" onclick="window.appSetMainTab(\'' + t.id + '\')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ' +
-        (active ? 'bg-gradient-to-r from-emerald-600 to-cyan-600 text-white shadow-md' : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700') + '">' +
+      navHtml += '<button type="button" onclick="window.appSetMainTab(\'' + t.id + '\')" class="swiss-pill ' +
+        (active ? 'active' : '') + '">' +
         escapeHtml(t.label) + '</button>';
     });
-    navHtml += '</div>';
+    navHtml += '</nav>';
 
     let mainBody = '';
     if (state.activeMainTab === 'campaign') mainBody = renderCampaignTab();
@@ -936,30 +934,173 @@
     else mainBody = renderBlueprintTab();
 
     root.innerHTML =
-      '<header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-3 sm:px-6 py-3">' +
+      '<header class="swiss-header px-3 sm:px-6 py-3">' +
         '<div class="max-w-6xl mx-auto">' +
-          '<div class="flex flex-wrap items-center justify-between gap-2">' +
-            '<div class="flex items-center gap-2.5">' +
-              '<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center font-black text-slate-950 text-sm shadow">R–X</div>' +
-              '<div>' +
-                '<h1 class="text-sm sm:text-base font-extrabold text-white leading-tight">Haloalkanes Molecular Mastery Lab</h1>' +
-                '<div class="text-[11px] text-slate-400">Grade 12 Chemistry • Unit 8 (pp. 277–307) • Beginner First-Principles Edition</div>' +
+          '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">' +
+            '<div class="flex items-center gap-3 min-w-0">' +
+              '<div class="swiss-brand-mark">R–X</div>' +
+              '<div class="min-w-0">' +
+                '<h1 class="text-base sm:text-lg md:text-xl font-extrabold text-[#120B1E] leading-tight truncate">Haloalkanes Molecular Mastery Lab</h1>' +
+                '<div class="swiss-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[#4A3B63] truncate">Grade 12 Chemistry • Unit 8 (pp. 277–307) • Beginner First-Principles Edition</div>' +
               '</div>' +
             '</div>' +
-            '<div class="flex flex-wrap items-center gap-2 text-xs">' +
-              '<div class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300 font-bold">⚡ ' + state.xp + ' XP</div>' +
-              '<div class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-bold">🔥 Streak: ' + state.streak + '</div>' +
-              '<div class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-cyan-300 font-bold">📊 Mastery: ' + mastery + '%</div>' +
-              '<div class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-violet-300 font-bold">💡 Hypercorrections: ' + state.hypercorrectionCount + '</div>' +
-              '<button type="button" onclick="window.appToggleSound()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">' + (state.soundEnabled ? '🔊 Sound On' : '🔇 Muted') + '</button>' +
+            '<div class="swiss-telemetry-row">' +
+              '<div class="swiss-telemetry-chip accent">⚡ ' + state.xp + ' XP</div>' +
+              '<div class="swiss-telemetry-chip">🔥 Streak: ' + state.streak + '</div>' +
+              '<div class="swiss-telemetry-chip">📊 Mastery: ' + mastery + '%</div>' +
+              '<div class="swiss-telemetry-chip">💡 Hypercorrections: ' + state.hypercorrectionCount + '</div>' +
+              '<button type="button" onclick="window.appToggleSound()" class="swiss-pill py-1 px-3 text-[11px]">' + (state.soundEnabled ? '🔊 Sound On' : '🔇 Muted') + '</button>' +
             '</div>' +
           '</div>' +
           navHtml +
         '</div>' +
       '</header>' +
-      '<main class="max-w-6xl mx-auto px-3 sm:px-6 py-5">' +
+      '<main class="swiss-main max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-7">' +
         mainBody +
       '</main>';
+
+    if (preserveAtlasFocus) {
+      const nextInput = document.getElementById('atlas-search-input');
+      if (nextInput) {
+        nextInput.focus();
+        try {
+          if (selStart !== null && selEnd !== null) nextInput.setSelectionRange(selStart, selEnd);
+        } catch (e) {}
+      }
+    }
+
+    bindMagneticButtons();
+    updateLeadingThread();
+  }
+
+  // =========================================================================
+  // SWISS MOTION & MICRO-INTERACTIONS (THREAD SVG, CROSSHAIR, 101 TRAIL, MAGNETIC)
+  // =========================================================================
+  const isFinePointer = typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let trailEnabled = isFinePointer;
+  let threadLength = 0;
+
+  function updateLeadingThread() {
+    const path = document.getElementById('swiss-thread-path');
+    const scrollHud = document.getElementById('swiss-hud-scroll');
+    const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.min(1, Math.max(0, window.scrollY / docHeight));
+
+    if (path) {
+      if (!threadLength) {
+        try {
+          threadLength = path.getTotalLength();
+          path.style.strokeDasharray = String(threadLength);
+        } catch (e) {
+          threadLength = 3200;
+        }
+      }
+      const visibleFraction = 0.12 + progress * 0.88;
+      path.style.strokeDashoffset = String(threadLength * (1 - visibleFraction));
+    }
+
+    if (scrollHud) {
+      const pct = Math.round(progress * 100);
+      scrollHud.textContent = (pct < 10 ? '0' + pct : String(pct)) + '%';
+    }
+  }
+
+  function bindMagneticButtons() {
+    if (!isFinePointer) return;
+    const btns = document.querySelectorAll('.swiss-magnetic');
+    btns.forEach(function(btn) {
+      if (btn.dataset.magneticBound) return;
+      btn.dataset.magneticBound = '1';
+      btn.addEventListener('mousemove', function(e) {
+        const rect = btn.getBoundingClientRect();
+        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.16;
+        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
+        btn.style.transform = 'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0)';
+      });
+      btn.addEventListener('mouseleave', function() {
+        btn.style.transform = '';
+      });
+    });
+  }
+
+  function initSwissMicroInteractions() {
+    // 1. Scroll-triggered leading thread SVG
+    updateLeadingThread();
+    window.addEventListener('scroll', updateLeadingThread, { passive: true });
+    window.addEventListener('resize', updateLeadingThread, { passive: true });
+
+    // 2. Corner HUD toggle for '101' monospace trail
+    const hudBtn = document.getElementById('swiss-trail-toggle');
+    function syncHudBtn() {
+      if (!hudBtn) return;
+      hudBtn.setAttribute('aria-pressed', trailEnabled ? 'true' : 'false');
+      hudBtn.textContent = trailEnabled ? '101: ON' : '101: OFF';
+    }
+    syncHudBtn();
+    if (hudBtn) {
+      hudBtn.addEventListener('click', function() {
+        trailEnabled = !trailEnabled;
+        syncHudBtn();
+      });
+    }
+
+    if (!isFinePointer) return;
+
+    // 3. mix-blend-mode: difference crosshair cursor
+    const cursorEl = document.getElementById('swiss-cursor');
+    const trailLayer = document.getElementById('swiss-trail-layer');
+    let mouseX = -100;
+    let mouseY = -100;
+    let curX = -100;
+    let curY = -100;
+    let lastTrailX = -999;
+    let lastTrailY = -999;
+    let glyphCounter = 0;
+
+    if (cursorEl) {
+      document.body.classList.add('swiss-cursor-active');
+      document.addEventListener('mousemove', function(e) {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        cursorEl.classList.add('visible');
+
+        const target = e.target;
+        const interactive = target && target.closest ? target.closest('button, a, input, textarea, [role="button"]') : null;
+        cursorEl.classList.toggle('is-hovering', !!interactive);
+
+        // 4. Spawn '101' monospace trail glyphs on pointer movement
+        if (trailEnabled && trailLayer) {
+          const dist = Math.hypot(mouseX - lastTrailX, mouseY - lastTrailY);
+          if (dist >= 28) {
+            lastTrailX = mouseX;
+            lastTrailY = mouseY;
+            const span = document.createElement('span');
+            const seq = ['1', '0', '1'];
+            span.textContent = seq[glyphCounter % seq.length];
+            span.className = 'swiss-trail-glyph' + (glyphCounter % 2 === 1 ? ' alt' : '');
+            span.style.left = mouseX + 'px';
+            span.style.top = mouseY + 'px';
+            trailLayer.appendChild(span);
+            glyphCounter++;
+            setTimeout(function() {
+              if (span.parentNode) span.parentNode.removeChild(span);
+            }, 660);
+          }
+        }
+      }, { passive: true });
+
+      document.addEventListener('mouseleave', function() {
+        cursorEl.classList.remove('visible');
+      });
+
+      function animateCursor() {
+        curX += (mouseX - curX) * 0.28;
+        curY += (mouseY - curY) * 0.28;
+        cursorEl.style.transform = 'translate3d(' + (curX - 14).toFixed(1) + 'px, ' + (curY - 14).toFixed(1) + 'px, 0)';
+        window.requestAnimationFrame(animateCursor);
+      }
+      window.requestAnimationFrame(animateCursor);
+    }
   }
 
   // =========================================================================
@@ -1230,5 +1371,6 @@
     loadState();
     resetTimer();
     renderApp();
+    initSwissMicroInteractions();
   });
 })();
